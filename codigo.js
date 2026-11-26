@@ -16,6 +16,75 @@ function drawArena() {
 
 }
 
+const butao = {};
+
+window.addEventListener("keydown", e => {
+    butao[e.key.toLowerCase()] = true;
+});
+
+window.addEventListener("keyup", e => {
+    butao[e.key.toLowerCase()] = false;
+});
+
+class Luyador {
+
+    constructor(x, color, controls) {
+
+        this.x = x;
+        this.y = ground - 100;
+
+        this.width = 55;
+        this.height = 100;
+
+        this.color = color;
+        this.speed = 5;
+
+        this.controls = controls;
+
+    }
+
+    update() {
+
+        if (butao[this.controls.left]) {
+            this.x -= this.speed;
+        }
+
+        if (butao[this.controls.right]) {
+            this.x += this.speed;
+        }
+
+        this.x = Math.max(
+            0,
+            Math.min(canvas.width - this.width, this.x)
+        );
+
+    }
+
+    draw() {
+
+        ctx.fillStyle = this.color;
+
+        ctx.fillRect(
+            this.x,
+            this.y,
+            this.width,
+            this.height
+        );
+
+    }
+
+}
+
+let p1 = new Luyador(180, "#00aaff", {
+    left: "a",
+    right: "d"
+});
+
+let p2 = new Luyador(665, "#ff3333", {
+    left: "arrowleft",
+    right: "arrowright"
+});
+
 function loop() {
 
     drawArena();
