@@ -3,6 +3,12 @@ const ctx = canvas.getContext("2d");
 
 const ground = 370;
 
+this.health = 100;
+this.attackCooldown = 0;
+this.attackTimer = 0;
+this.attackType = "";
+this.hitThisAttack = false;
+
 function drawArena() {
 
     ctx.fillStyle = "#252535";
@@ -57,6 +63,16 @@ class Luyador {
             0,
             Math.min(canvas.width - this.width, this.x)
         );
+
+        if (butao[this.controls.punch]) {
+        this.attack("punch");
+        }
+
+        if (butao[this.controls.kick]) {
+        this.attack("kick");
+        }
+
+        this.checkHit(opponent);
 
     }
 
