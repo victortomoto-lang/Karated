@@ -75,6 +75,31 @@ class Luyador {
 
 }
 
+if (!butao[this.controls.jump]) {
+    this.jumpLocked = false;
+}
+
+if (
+    butao[this.controls.jump] &&
+    this.y + this.height >= ground &&
+    !this.jumpLocked
+) {
+
+    this.velocityY = -14;
+    this.jumpLocked = true;
+
+}
+
+this.velocityY += 0.7;
+this.y += this.velocityY;
+
+if (this.y + this.height >= ground) {
+
+    this.y = ground - this.height;
+    this.velocityY = 0;
+
+}
+
 let p1 = new Luyador(180, "#00aaff", {
     left: "a",
     right: "d"
@@ -93,4 +118,16 @@ function loop() {
 
 }
 
-loop();
+function loop() {
+
+    drawArena();
+
+    p1.update();
+    p2.update();
+
+    p1.draw();
+    p2.draw();
+
+    requestAnimationFrame(loop);
+
+}
