@@ -22,6 +22,34 @@ function drawArena() {
 
 }
 
+this.velocityY = 0;
+this.jumpLocked = false;
+
+if (!butao[this.controls.jump]) {
+    this.jumpLocked = false;
+}
+
+if (
+    butao[this.controls.jump] &&
+    this.y + this.height >= ground &&
+    !this.jumpLocked
+) {
+
+    this.velocityY = -14;
+    this.jumpLocked = true;
+
+}
+
+this.velocityY += 0.7;
+this.y += this.velocityY;
+
+if (this.y + this.height >= ground) {
+
+    this.y = ground - this.height;
+    this.velocityY = 0;
+
+}
+
 const butao = {};
 
 window.addEventListener("keydown", e => {
@@ -119,11 +147,13 @@ if (this.y + this.height >= ground) {
 let p1 = new Luyador(180, "#00aaff", {
     left: "a",
     right: "d"
+    jump: "w"
 });
 
 let p2 = new Luyador(665, "#ff3333", {
     left: "arrowleft",
     right: "arrowright"
+    jump: "arrowup"
 });
 
 function loop() {
@@ -147,3 +177,6 @@ function loop() {
     requestAnimationFrame(loop);
 
 }
+
+//filipe me ajuda, não está funcionando (+_+)
+//                                      ---+++++++
