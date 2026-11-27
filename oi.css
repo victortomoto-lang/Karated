@@ -74,10 +74,10 @@ button:hover {
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin: 2%;
-    padding: 1px;
     margin: 10px;
-
+    padding: 15px;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.05);
 }
 #era_uma_vez{
     padding: 10px;
