@@ -46,6 +46,9 @@ class Luyador {
         this.attackType = "";
         this.hitThisAttack = false;
 
+        this.defending = false;
+        this.facing = 1;
+
         this.x = x;
         this.y = ground - 100;
 
@@ -62,6 +65,20 @@ class Luyador {
 
     }
 
+    attack(type) {
+
+        if (this.attackCooldown > 0 || this.defending) {
+            return;
+        }
+
+        this.attackType = type;
+        this.attackTimer = 15;
+        this.attackCooldown = 30;
+        this.hitThisAttack = false;
+
+    }
+
+
     update() {
 
         if (butao[this.controls.left]) {
@@ -70,6 +87,16 @@ class Luyador {
 
         if (butao[this.controls.right]) {
             this.x += this.speed;
+        }
+
+        this.defending = !!butao[this.controls.defend];
+
+        if (butao[this.controls.punch]) {
+            this.attack("punch");
+        }
+
+        if (butao[this.controls.kick]) {
+            this.attack("kick");
         }
 
         this.x = Math.max(
@@ -146,14 +173,22 @@ if (this.y + this.height >= ground) {
 
 let p1 = new Luyador(180, "#00aaff", {
     left: "a",
-    right: "d"
-    jump: "w"
+    right: "d",
+    jump: "w",
+    punch: "f",
+    kick: "g",
+    defend: "s"
+
 });
 
 let p2 = new Luyador(665, "#ff3333", {
     left: "arrowleft",
-    right: "arrowright"
-    jump: "arrowup"
+    right: "arrowright",
+    jump: "arrowup",
+    punch: "1",
+    kick: "2",
+    defend: "arrowdown"
+
 });
 
 function loop() {
@@ -177,3 +212,5 @@ function loop() {
     requestAnimationFrame(loop);
 
 }
+
+loop();
