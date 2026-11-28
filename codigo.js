@@ -10,12 +10,12 @@ sprites.player1.src = "sprites/oi-Copia.png";
 sprites.player2.src = "sprites/oi.png";
 
 const animacoes = {
-    parado: 0,
-    andar: 3,
-    chute: 4,
-    defender: 5,
-    pular: 8,
-    socar: 7
+    idle: 0,
+    walk: 3,
+    kick: 4,
+    defend: 5,
+    jump: 8,
+    punch: 7
 };
 
 const ground = 370;
@@ -92,11 +92,20 @@ class Luyador {
 
         this.sprite = sprite;
         
+        this.columns = 7;
+        this.rows = 10;
+
         this.animationFrame = 0;
         this.animationTimer = 0;
+        this.animationSpeed = 8;
+        this.animationRow = 0;
+        this.animationName = "idle";
 
-        this.frameWidth = 893 / 7;
-        this.frameHeight = 979 / 10;
+        this.frameWidth = this.sprite.width / this.columns;
+        this.frameHeight = this.sprite.height / this.rows;
+
+        this.frameWidth = 893 / this.columns;
+        this.frameHeight = 979 / this.rows;
 
         this.speed = 5;
 
@@ -186,15 +195,6 @@ class Luyador {
         }
         this.animationTimer++;
 
-        if (this.animationTimer >= 8) {
-            this.animationTimer = 0;
-
-            this.animationFrame++;
-
-            if (this.animationFrame >= 7) {
-                this.animationFrame = 0;
-            }
-        }
         this.updateAnimation();
     }
 
@@ -203,28 +203,21 @@ class Luyador {
     let newAnimation = "idle";
 
     if (this.attackTimer > 0) {
-
         newAnimation = this.attackType;
-
-    } 
+    }
     else if (this.defending) {
-
         newAnimation = "defend";
-
     }
     else if (this.y + this.height < ground) {
-
         newAnimation = "jump";
-
     }
     else if (
         butao[this.controls.left] ||
         butao[this.controls.right]
     ) {
-
         newAnimation = "walk";
-
     }
+
     if (newAnimation !== this.animationName) {
 
         this.animationName = newAnimation;
@@ -237,12 +230,12 @@ class Luyador {
 
     this.animationTimer++;
 
-    if (this.animationTimer >= 8) {
+    if (this.animationTimer >= this.animationSpeed) {
 
         this.animationTimer = 0;
         this.animationFrame++;
 
-        if (this.animationFrame >= 7) {
+        if (this.animationFrame >= this.columns) {
             this.animationFrame = 0;
         }
 
@@ -301,58 +294,40 @@ class Luyador {
     }
 
     draw() {
+
         if (this.sprite.complete && this.sprite.naturalWidth > 0) {
 
             ctx.save();
 
-            ctx.translate(this.x + this.width / 2, this.y);
+            ctx.translate(
+                this.x + this.width / 2,
+                this.y
+            );
 
             if (this.facing === -1) {
                 ctx.scale(-1, 1);
             }
 
             ctx.drawImage(
-                this.sprite,this.animationFrame * this.frameWidth,0,this.frameWidth,this.frameHeight,-42.5,0,85,100
+                this.sprite,
+
+                this.animationFrame * this.frameWidth,
+                this.animationRow * this.frameHeight,
+
+                this.frameWidth,
+                this.frameHeight,
+
+                -42.5,
+                0,
+                85,
+                100
             );
 
             ctx.restore();
 
         }
-        if (this.attackTimer > 0) {
 
-            ctx.fillStyle = this.attackType === "punch"
-                ? "#ffff00"
-                : "#ff8800";
 
-            let attackWidth = this.attackType === "punch" ? 35 : 55;
-
-            let attackX = this.facing === 1
-                ? this.x + this.width
-                : this.x - attackWidth;
-
-            ctx.fillRect(
-                attackX,
-                this.attackType === "punch"
-                    ? this.y + 30
-                    : this.y + 65,
-                attackWidth,
-                15
-            );
-
-        }
-
-        if (this.defending) {
-
-            ctx.strokeStyle = "#00ff88";
-            ctx.lineWidth = 4;
-
-            ctx.strokeRect(
-                this.x - 5,
-                this.y - 5,
-                this.width + 10,
-                this.height + 10
-            );
-        }
 
     }
 
@@ -372,8 +347,8 @@ let p2 = new Luyador(665, "#ff3333", {
     left: "arrowleft",
     right: "arrowright",
     jump: "arrowup",
-    punch: "1",
-    kick: "2",
+    punch: "k",
+    kick: "l",
     defend: "arrowdown"
 
 }, sprites.player2);
