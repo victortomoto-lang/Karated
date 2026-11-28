@@ -1,6 +1,13 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+// Placar geral da partida
+let pontosP1 = 0;
+let pontosP2 = 0;
+
+let partidaFinalizada = false;
+let roundFinalizado = false;
+
 // cria os dois jogadores
 const sprites = {
     player1: new Image(),
@@ -69,16 +76,39 @@ function drawHealth() {
 
 }
 
+//marca a pontuação
+function drawScore() {
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 24px Arial";
+    ctx.textAlign = "center";
+
+    ctx.fillText(
+        pontosP1 + "  X  " + pontosP2, canvas.width / 2, 75);
+
+    ctx.font = "14px Arial";
+
+    ctx.fillText("ROUNDS", canvas.width / 2, 95);
+
+    ctx.textAlign = "left";
+}
+
 // serve para ver quais teclas estão sendo pressionadas
 const butao = {};
 
 // detecta quando uma tecla é pressionada
 window.addEventListener("keydown", e => {
+    if (partidaFinalizada || roundFinalizado) {
+        return;
+    }
     butao[e.key.toLowerCase()] = true;
 });
 
 //detecta quando a tecla é solta
 window.addEventListener("keyup", e => {
+    if (partidaFinalizada || roundFinalizado) {
+        return;
+    }
     butao[e.key.toLowerCase()] = false;
 });
 
@@ -109,7 +139,7 @@ class Luyador {
         this.color = color;
 
         this.sprite = sprite;
-        
+
         this.columns = 7;
         this.rows = 10;
 
@@ -129,7 +159,7 @@ class Luyador {
         this.controls = controls;
 
     }
-    
+
     //utiizado para iniciar um ataque
     attack(type) {
 
@@ -146,7 +176,7 @@ class Luyador {
 
     //atualiza os estados dos players
     update(opponent) {
-        
+
         //movimento da esquerda
         if (butao[this.controls.left]) {
             this.x -= this.speed;
@@ -231,58 +261,58 @@ class Luyador {
     //escolhe a animação da ação realiazada
     updateAnimation() {
 
-    //animação ociosa
-    let newAnimation = "idle";
+        //animação ociosa
+        let newAnimation = "idle";
 
-    //animação de ataque
-    if (this.attackTimer > 0) {
-        newAnimation = this.attackType;
-    }
+        //animação de ataque
+        if (this.attackTimer > 0) {
+            newAnimation = this.attackType;
+        }
 
-    //animação de defesa
-    else if (this.defending) {
-        newAnimation = "defend";
-    }
+        //animação de defesa
+        else if (this.defending) {
+            newAnimation = "defend";
+        }
 
-    //animação de pulo
-    else if (this.y + this.height < ground) {
-        newAnimation = "jump";
-    }
+        //animação de pulo
+        else if (this.y + this.height < ground) {
+            newAnimation = "jump";
+        }
 
-    //animação de caminhada 
-    else if (
-        butao[this.controls.left] ||
-        butao[this.controls.right]
-    ) {
-        newAnimation = "walk";
-    }
+        //animação de caminhada 
+        else if (
+            butao[this.controls.left] ||
+            butao[this.controls.right]
+        ) {
+            newAnimation = "walk";
+        }
 
-    //verivica a troca de animação 
-    if (newAnimation !== this.animationName) {
+        //verivica a troca de animação 
+        if (newAnimation !== this.animationName) {
 
-        //resete par anova animação
-        this.animationName = newAnimation;
-        this.animationFrame = 0;
-        this.animationTimer = 0;
-
-    }
-    //loop da animação 
-    this.animationRow = animacoes[newAnimation];
-
-    this.animationTimer++;
-
-    if (this.animationTimer >= this.animationSpeed) {
-
-        this.animationTimer = 0;
-        this.animationFrame++;
-
-        if (this.animationFrame >= this.columns) {
+            //resete par anova animação
+            this.animationName = newAnimation;
             this.animationFrame = 0;
+            this.animationTimer = 0;
+
+        }
+        //loop da animação 
+        this.animationRow = animacoes[newAnimation];
+
+        this.animationTimer++;
+
+        if (this.animationTimer >= this.animationSpeed) {
+
+            this.animationTimer = 0;
+            this.animationFrame++;
+
+            if (this.animationFrame >= this.columns) {
+                this.animationFrame = 0;
+            }
+
         }
 
     }
-
-}
 
     //verifica se os ataques acertaram
     checkHit(opponent) {
@@ -290,7 +320,7 @@ class Luyador {
         if (this.attackTimer <= 0 || this.hitThisAttack) {
             return;
         }
-        
+
         //define os alcances dos ataques 
         let range = this.attackType === "punch" ? 5 : 10;
 
@@ -319,7 +349,7 @@ class Luyador {
         let verticalHit =
             this.y < opponent.y + opponent.height &&
             this.y + this.height > opponent.y;
-            
+
         //colisão para calcular o dano
         if (horizontalHit && verticalHit) {
 
@@ -330,13 +360,13 @@ class Luyador {
             if (opponent.defending) {
 
                 //anulação do dano do soco
-                if(this.attackType ==="punch"){
+                if (this.attackType === "punch") {
                     damage = 0;
                 }
 
                 //redução do dano do chute de 80%
-                if(this.attackType ==="kick"){
-                    damage *=0.2;
+                if (this.attackType === "kick") {
+                    damage *= 0.2;
                 }
             }
 
@@ -417,18 +447,43 @@ let p2 = new Luyador(665, "#ff3333", {
 
 }, sprites.player2);
 
+//fim da partida e do round
 function verificarFimDeJogo() {
 
+    if (roundFinalizado || partidaFinalizada) {
+        return true;
+    }
+
+    //fim do round
     if (p1.health <= 0 || p2.health <= 0) {
 
-        if (p1.health <= 0) {
-            console.log("Player 2 venceu!");
-        } else {
-            console.log("Player 1 venceu!");
+        roundFinalizado = true;
+
+        for (let tecla in butao) {
+            butao[tecla] = false;
         }
+
+        if (p1.health <= 0) {
+            //vitoria do player2
+            pontosP2++;
+        } else {
+            //vitoria do player1
+            pontosP1++;
+        }
+        if (pontosP1 >= 2 || pontosP2 >= 2) {
+
+            partidaFinalizada = true;
+
+            //fim da partida 
+            return true;
+
+        }
+
+
 
         setTimeout(() => {
             reset();
+            roundFinalizado = false;
         }, 200);
 
         return true;
@@ -450,6 +505,26 @@ function loop() {
 
     drawHealth();
 
+    drawScore();
+
+    if (partidaFinalizada) {
+
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "white";
+        ctx.textAlign = "center";
+        ctx.font = "bold 40px Arial";
+
+        if (pontosP1 >= 2) {
+            ctx.fillText("PLAYER 1 VENCEU!", canvas.width / 2, 200);
+        } else {
+            ctx.fillText("PLAYER 2 VENCEU!", canvas.width / 2, 200);
+        }
+
+        ctx.textAlign = "left";
+    }
+
     if (verificarFimDeJogo()) {
         requestAnimationFrame(loop);
         return;
@@ -459,7 +534,7 @@ function loop() {
 
 }
 
-//reseta os personagens para suas posições e status originais
+//reseta os personagens para suas posições e status originais entre os rounds
 function reset() {
 
     p1.health = 100;
@@ -492,6 +567,52 @@ function reset() {
     p1.jumpLocked = false;
     p2.jumpLocked = false;
 
+}
+
+//resete com o botão reiniciar partida
+function reiniciarPartida() {
+
+    p1.health = 100;
+    p2.health = 100;
+
+    p1.x = 180;
+    p2.x = 665;
+
+    p1.y = ground - p1.height;
+    p2.y = ground - p2.height;
+
+    p1.velocityY = 0;
+    p2.velocityY = 0;
+
+    p1.attackCooldown = 0;
+    p2.attackCooldown = 0;
+
+    p1.attackTimer = 0;
+    p2.attackTimer = 0;
+
+    p1.hitThisAttack = false;
+    p2.hitThisAttack = false;
+
+    p1.defending = false;
+    p2.defending = false;
+
+    p1.attackType = "";
+    p2.attackType = "";
+
+    p1.jumpLocked = false;
+    p2.jumpLocked = false;
+
+    pontosP1 = 0;
+    pontosP2 = 0;
+
+    partidaFinalizada = false;
+    roundFinalizado = false;
+
+    reset();
+
+    for (let tecla in butao) {
+        butao[tecla] = false;
+    }
 }
 
 
