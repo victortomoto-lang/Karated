@@ -16,16 +16,6 @@ function drawArena() {
 
 }
 
-this.velocityY += 0.7;
-this.y += this.velocityY;
-
-if (this.y + this.height >= ground) {
-
-    this.y = ground - this.height;
-    this.velocityY = 0;
-
-}
-
 const butao = {};
 
 window.addEventListener("keydown", e => {
@@ -79,7 +69,7 @@ class Luyador {
     }
 
 
-    update() {
+    update(opponent) {
 
         if (butao[this.controls.left]) {
             this.x -= this.speed;
@@ -90,14 +80,6 @@ class Luyador {
         }
 
         this.defending = !!butao[this.controls.defend];
-
-        if (butao[this.controls.punch]) {
-            this.attack("punch");
-        }
-
-        if (butao[this.controls.kick]) {
-            this.attack("kick");
-        }
 
         this.x = Math.max(
             0,
@@ -126,6 +108,53 @@ class Luyador {
 
             this.velocityY = -14;
             this.jumpLocked = true;
+        }
+
+        this.velocityY += 0.7;
+        this.y += this.velocityY;
+
+
+        if (this.y + this.height >= ground) {
+
+            this.y = ground - this.height;
+            this.velocityY = 0;
+
+        }
+
+
+        if (this.attackCooldown > 0) {
+            this.attackCooldown--;
+        }
+
+        if (this.attackTimer > 0) {
+            this.attackTimer--;
+        }
+
+    }
+    checkHit(opponent) {
+
+        if (this.attackTimer <= 0) return;
+
+        let range = this.attackType === "punch" ? 60 : 80;
+
+        let distance = Math.abs(
+            (this.x + this.width / 2) -
+            (opponent.x + opponent.width / 2)
+        );
+
+        if (distance <= range && !this.hitThisAttack) {
+
+            let damage = this.attackType === "punch" ? 10 : 15;
+
+            if (opponent.defending) {
+                damage *= 0.3;
+            }
+
+            opponent.health -= damage;
+
+            opponent.health = Math.max(0, opponent.health);
+
+            this.hitThisAttack = true;
 
         }
 
@@ -143,31 +172,6 @@ class Luyador {
         );
 
     }
-
-}
-
-if (!butao[this.controls.jump]) {
-    this.jumpLocked = false;
-}
-
-if (
-    butao[this.controls.jump] &&
-    this.y + this.height >= ground &&
-    !this.jumpLocked
-) {
-
-    this.velocityY = -14;
-    this.jumpLocked = true;
-
-}
-
-this.velocityY += 0.7;
-this.y += this.velocityY;
-
-if (this.y + this.height >= ground) {
-
-    this.y = ground - this.height;
-    this.velocityY = 0;
 
 }
 
@@ -195,16 +199,8 @@ function loop() {
 
     drawArena();
 
-    requestAnimationFrame(loop);
-
-}
-
-function loop() {
-
-    drawArena();
-
-    p1.update();
-    p2.update();
+    p1.update(p2);
+    p2.update(p1);
 
     p1.draw();
     p2.draw();
@@ -212,5 +208,41 @@ function loop() {
     requestAnimationFrame(loop);
 
 }
+
+function reset() {
+
+    p1.health = 100;
+    p2.health = 100;
+
+    p1.x = 180;
+    p2.x = 665;
+
+    p1.y = ground - p1.height;
+    p2.y = ground - p2.height;
+
+    p1.velocityY = 0;
+    p2.velocityY = 0;
+
+    p1.attackCooldown = 0;
+    p2.attackCooldown = 0;
+
+    p1.attackTimer = 0;
+    p2.attackTimer = 0;
+
+    p1.hitThisAttack = false;
+    p2.hitThisAttack = false;
+
+    p1.defending = false;
+    p2.defending = false;
+
+    p1.attackType = "";
+    p2.attackType = "";
+
+    p1.jumpLocked = false;
+    p2.jumpLocked = false;
+
+}
+
+
 
 loop();
