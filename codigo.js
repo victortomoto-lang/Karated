@@ -1,14 +1,17 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+// cria os dois jogadores
 const sprites = {
     player1: new Image(),
     player2: new Image()
 };
 
+// os sprite sheets dos personagens, antes era dois retangulo...
 sprites.player1.src = "sprites/oi-Copia.png";
 sprites.player2.src = "sprites/oi.png";
 
+// serve para falar qual linha do sprite sheet faz cada ação do boneco
 const animacoes = {
     idle: 0,
     walk: 3,
@@ -18,11 +21,13 @@ const animacoes = {
     punch: 7
 };
 
+// altura do chão da arena 
 const ground = 370;
 
+// desenha a arena  
 function drawArena() {
 
-    ctx.fillStyle = "#252535";
+    ctx.fillStyle = "#3b3bdd";
     ctx.fillRect(0, 0, 900, 450);
 
     ctx.fillStyle = "#444";
@@ -33,41 +38,48 @@ function drawArena() {
 
 }
 
-
+//desenha a barra de vida dos players
 function drawHealth() {
 
     ctx.fillStyle = "#555";
     ctx.fillRect(50, 25, 350, 20);
 
+    //barra de vida do player 1
     ctx.fillStyle = "#00aaff";
     ctx.fillRect(50, 25, 350 * (p1.health / 100), 20);
 
     ctx.fillStyle = "#555";
     ctx.fillRect(500, 25, 350, 20);
 
+    //barra de vida do palyer 2
     ctx.fillStyle = "#ff3333";
     ctx.fillRect(500, 25, 350 * (p2.health / 100), 20);
 
     ctx.fillStyle = "white";
-    ctx.font = "16px Comic Sans";
+    ctx.font = "20px Comic Sans";
 
     ctx.fillText("Player 1", 50, 18);
     ctx.fillText("Player 2", 750, 18);
 
 }
 
+// serve para ver quais teclas estão sendo pressionadas
 const butao = {};
 
+// detecta quando uma tecla é pressionada
 window.addEventListener("keydown", e => {
     butao[e.key.toLowerCase()] = true;
 });
 
+//detecta quando a tecla é solta
 window.addEventListener("keyup", e => {
     butao[e.key.toLowerCase()] = false;
 });
 
+//classe que cria e controla os lutadores
 class Luyador {
 
+    //construtor da classe luyador
     constructor(x, color, controls, sprite) {
 
         this.health = 100;
@@ -95,15 +107,14 @@ class Luyador {
         this.columns = 7;
         this.rows = 10;
 
+        //são responsaveis pelos controles das animações dos sprites sheets
         this.animationFrame = 0;
         this.animationTimer = 0;
-        this.animationSpeed = 8;
+        this.animationSpeed = 22;
         this.animationRow = 0;
         this.animationName = "idle";
-
         this.frameWidth = this.sprite.width / this.columns;
         this.frameHeight = this.sprite.height / this.rows;
-
         this.frameWidth = 893 / this.columns;
         this.frameHeight = 979 / this.rows;
 
@@ -112,7 +123,8 @@ class Luyador {
         this.controls = controls;
 
     }
-
+    
+    //utiizado para iniciar um ataque
     attack(type) {
 
         if (this.attackCooldown > 0 || this.defending) {
@@ -126,39 +138,49 @@ class Luyador {
 
     }
 
-
+    //atualiza os estados dos players
     update(opponent) {
-
+        
+        //movimento da esquerda
         if (butao[this.controls.left]) {
             this.x -= this.speed;
         }
 
+        //movimento da direita
         if (butao[this.controls.right]) {
             this.x += this.speed;
         }
 
+        //movimento de defesa
         this.defending = !!butao[this.controls.defend];
 
+        //faz o personagem sempreficar de frente para o adversário
         if (opponent.x > this.x) {
             this.facing = 1;
         } else {
             this.facing = -1;
         }
 
+        //define um limite para arena
         this.x = Math.max(
             0,
             Math.min(canvas.width - this.width, this.x)
         );
 
+        //movimento de soco
         if (butao[this.controls.punch]) {
             this.attack("punch");
         }
 
+        //movimento de chute
         if (butao[this.controls.kick]) {
             this.attack("kick");
         }
 
+        //verifica se o golpe acertou o adversário
         this.checkHit(opponent);
+
+        //comando para realizaz um pulo 
 
         if (!butao[this.controls.jump]) {
             this.jumpLocked = false;
@@ -170,26 +192,28 @@ class Luyador {
             !this.jumpLocked
         ) {
 
+            //gravidade do pulo
             this.velocityY = -14;
             this.jumpLocked = true;
         }
 
-        this.velocityY += 0.7;
+        //gravidade após o pulo
+        this.velocityY += 0.5;
         this.y += this.velocityY;
 
 
         if (this.y + this.height >= ground) {
 
+            //impede que o personagem atravesse o chão
             this.y = ground - this.height;
             this.velocityY = 0;
 
         }
 
-
+        //a recarga do cooldown dos ataques
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
         }
-
         if (this.attackTimer > 0) {
             this.attackTimer--;
         }
@@ -198,19 +222,28 @@ class Luyador {
         this.updateAnimation();
     }
 
+    //escolhe a animação da ação realiazada
     updateAnimation() {
 
+    //animação ociosa
     let newAnimation = "idle";
 
+    //animação de ataque
     if (this.attackTimer > 0) {
         newAnimation = this.attackType;
     }
+
+    //animação de defesa
     else if (this.defending) {
         newAnimation = "defend";
     }
+
+    //animação de pulo
     else if (this.y + this.height < ground) {
         newAnimation = "jump";
     }
+
+    //animação de caminhada 
     else if (
         butao[this.controls.left] ||
         butao[this.controls.right]
@@ -218,14 +251,16 @@ class Luyador {
         newAnimation = "walk";
     }
 
+    //verivica a troca de animação 
     if (newAnimation !== this.animationName) {
 
+        //resete par anova animação
         this.animationName = newAnimation;
         this.animationFrame = 0;
         this.animationTimer = 0;
 
     }
-
+    //loop da animação 
     this.animationRow = animacoes[newAnimation];
 
     this.animationTimer++;
@@ -242,17 +277,21 @@ class Luyador {
     }
 
 }
+
+    //verifica se os ataques acertaram
     checkHit(opponent) {
 
         if (this.attackTimer <= 0 || this.hitThisAttack) {
             return;
         }
-
-        let range = this.attackType === "punch" ? 45 : 65;
+        
+        //define os alcances dos ataques 
+        let range = this.attackType === "punch" ? 25 : 45;
 
         let attackLeft;
         let attackRight;
 
+        //altera a area para direção dos ataques 
         if (this.facing === 1) {
 
             attackLeft = this.x + this.width;
@@ -265,22 +304,37 @@ class Luyador {
 
         }
 
+        //colisão horizontal
         let horizontalHit =
             attackLeft < opponent.x + opponent.width &&
             attackRight > opponent.x;
 
+        //colisão vertical
         let verticalHit =
             this.y < opponent.y + opponent.height &&
             this.y + this.height > opponent.y;
-
+            
+        //colisão para calcular o dano
         if (horizontalHit && verticalHit) {
 
-            let damage = this.attackType === "punch" ? 10 : 15;
+            //dano dos ataques
+            let damage = this.attackType === "punch" ? 20 : 10;
 
+            //mitigação dos danos com a defesa ativa
             if (opponent.defending) {
-                damage *= 0.3;
+
+                //anulação do dano do soco
+                if(this.attackType ==="punch"){
+                    damage = 0;
+                }
+
+                //redução do dano do chute de 80%
+                if(this.attackType ==="kick"){
+                    damage *=0.2;
+                }
             }
 
+            //reduz a vida atual
             opponent.health -= damage;
 
             opponent.health = Math.max(0, opponent.health);
@@ -293,6 +347,7 @@ class Luyador {
 
     }
 
+    //desenha o personagem na tela 
     draw() {
 
         if (this.sprite.complete && this.sprite.naturalWidth > 0) {
@@ -304,16 +359,19 @@ class Luyador {
                 this.y
             );
 
+            // inverte horizontalmente os personagens para que eles sempre fiquem de frente um para o outro
             if (this.facing === -1) {
                 ctx.scale(-1, 1);
             }
 
+            //desenha o frame atual 
             ctx.drawImage(
                 this.sprite,
 
                 this.animationFrame * this.frameWidth,
                 this.animationRow * this.frameHeight,
 
+                //posição e tamanho do personagem
                 this.frameWidth,
                 this.frameHeight,
 
@@ -373,6 +431,7 @@ function verificarFimDeJogo() {
     return false;
 }
 
+//atualiza os elementos a todo momento 
 function loop() {
 
     drawArena();
@@ -394,6 +453,7 @@ function loop() {
 
 }
 
+//reseta os personagens para suas posições e status originais
 function reset() {
 
     p1.health = 100;
