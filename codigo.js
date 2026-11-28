@@ -318,7 +318,7 @@ class Luyador {
         if (horizontalHit && verticalHit) {
 
             //dano dos ataques
-            let damage = this.attackType === "punch" ? 20 : 10;
+            let damage = this.attackType === "punch" ? 10 : 8;
 
             //mitigação dos danos com a defesa ativa
             if (opponent.defending) {
