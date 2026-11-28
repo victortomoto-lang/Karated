@@ -3,12 +3,6 @@ const ctx = canvas.getContext("2d");
 
 const ground = 370;
 
-this.health = 100;
-this.attackCooldown = 0;
-this.attackTimer = 0;
-this.attackType = "";
-this.hitThisAttack = false;
-
 function drawArena() {
 
     ctx.fillStyle = "#252535";
@@ -19,24 +13,6 @@ function drawArena() {
 
     ctx.fillStyle = "#777";
     ctx.fillRect(0, ground, 900, 80);
-
-}
-
-this.velocityY = 0;
-this.jumpLocked = false;
-
-if (!butao[this.controls.jump]) {
-    this.jumpLocked = false;
-}
-
-if (
-    butao[this.controls.jump] &&
-    this.y + this.height >= ground &&
-    !this.jumpLocked
-) {
-
-    this.velocityY = -14;
-    this.jumpLocked = true;
 
 }
 
@@ -64,8 +40,17 @@ class Luyador {
 
     constructor(x, color, controls) {
 
+        this.health = 100;
+        this.attackCooldown = 0;
+        this.attackTimer = 0;
+        this.attackType = "";
+        this.hitThisAttack = false;
+
         this.x = x;
         this.y = ground - 100;
+
+        this.velocityY = 0;
+        this.jumpLocked = false;
 
         this.width = 55;
         this.height = 100;
@@ -93,14 +78,29 @@ class Luyador {
         );
 
         if (butao[this.controls.punch]) {
-        this.attack("punch");
+            this.attack("punch");
         }
 
         if (butao[this.controls.kick]) {
-        this.attack("kick");
+            this.attack("kick");
         }
 
         this.checkHit(opponent);
+
+        if (!butao[this.controls.jump]) {
+            this.jumpLocked = false;
+        }
+
+        if (
+            butao[this.controls.jump] &&
+            this.y + this.height >= ground &&
+            !this.jumpLocked
+        ) {
+
+            this.velocityY = -14;
+            this.jumpLocked = true;
+
+        }
 
     }
 
@@ -177,6 +177,3 @@ function loop() {
     requestAnimationFrame(loop);
 
 }
-
-//filipe me ajuda, não está funcionando (+_+)
-//                                      ---+++++++
