@@ -11,8 +11,8 @@ const sprites = {
 const background = new Image();
 
 // os sprite sheets dos personagens e da arena, antes era dois retangulo...
-sprites.player1.src = "sprites/oi-Copia.png";
-sprites.player2.src = "sprites/oi.png";
+sprites.player1.src = "sprites/oi.png";
+sprites.player2.src = "sprites/oi-Copia.png";
 background.src = "sprites/arena.webp";
 
 // serve para falar qual linha do sprite sheet faz cada ação do boneco
