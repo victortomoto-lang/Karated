@@ -114,7 +114,7 @@ class Luyador {
         this.rows = 10;
 
         //são responsaveis pelos controles das animações dos sprites sheets
-        this.animationFrame = 0;
+        this.animationFrame = 3;
         this.animationTimer = 0;
         this.animationSpeed = 22;
         this.animationRow = 0;
@@ -124,7 +124,7 @@ class Luyador {
         this.frameWidth = 893 / this.columns;
         this.frameHeight = 979 / this.rows;
 
-        this.speed = 5;
+        this.speed = 2;
 
         this.controls = controls;
 
@@ -199,12 +199,12 @@ class Luyador {
         ) {
 
             //gravidade do pulo
-            this.velocityY = -14;
+            this.velocityY = -8;
             this.jumpLocked = true;
         }
 
         //gravidade após o pulo
-        this.velocityY += 0.5;
+        this.velocityY += 0.2;
         this.y += this.velocityY;
 
 
