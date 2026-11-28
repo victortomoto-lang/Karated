@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
 
 * {
     margin: 0;
@@ -36,7 +37,8 @@ canvas {
 .controles {
     margin: 15px;
     line-height: 1.8;
-    color: #ddd;
+    color: red;
+    
 }
 
 button {
@@ -52,4 +54,38 @@ button {
 
 button:hover {
     background: #ffca3a;
+}
+
+#nome {
+    font-size: 20px;
+    color: orange;
+    font-family: 'Pacifico', cursive;
+
+}
+
+#criadores {
+    color: rgb(4, 255, 4);
+}
+.hbox{
+    border: solid 1px white;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin: 2%;
+    padding: 1px;
+    margin: 10px;
+
+}
+#era_uma_vez{
+    padding: 10px;
+    font-size: 20px;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    text-align: center;
+    color: turquoise;
+}
+#his_cria{
+    border-left: solid 1px white;
+    padding: 25px;
 }
