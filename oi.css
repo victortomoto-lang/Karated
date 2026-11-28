@@ -90,3 +90,18 @@ button:hover {
     border-left: solid 1px white;
     padding: 25px;
 }
+
+#historia h1 {
+    color: #f5c542;
+    margin-bottom: 10px;
+    font-size: 28px;
+}
+
+.controles p {
+    margin-bottom: 10px;
+    color: #ddd;
+}
+
+.controles b {
+    color: #f5c542;
+}
