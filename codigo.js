@@ -7,9 +7,13 @@ const sprites = {
     player2: new Image()
 };
 
-// os sprite sheets dos personagens, antes era dois retangulo...
+//cria a arena no fundo
+const background = new Image();
+
+// os sprite sheets dos personagens e da arena, antes era dois retangulo...
 sprites.player1.src = "sprites/oi-Copia.png";
 sprites.player2.src = "sprites/oi.png";
+background.src = "sprites/arena.webp";
 
 // serve para falar qual linha do sprite sheet faz cada ação do boneco
 const animacoes = {
@@ -27,14 +31,16 @@ const ground = 370;
 // desenha a arena  
 function drawArena() {
 
-    ctx.fillStyle = "#3b3bdd";
-    ctx.fillRect(0, 0, 900, 450);
+    if (background.complete && background.naturalWidth > 0) {
 
-    ctx.fillStyle = "#444";
-    ctx.fillRect(0, 280, 900, 90);
+        ctx.drawImage(
+            background,
+            0, 0,
+            canvas.width,
+            canvas.height
+        );
 
-    ctx.fillStyle = "#777";
-    ctx.fillRect(0, ground, 900, 80);
+    }
 
 }
 
