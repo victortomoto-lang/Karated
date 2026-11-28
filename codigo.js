@@ -81,6 +81,12 @@ class Luyador {
 
         this.defending = !!butao[this.controls.defend];
 
+        if (opponent.x > this.x) {
+            this.facing = 1;
+        } else {
+            this.facing = -1;
+        }
+
         this.x = Math.max(
             0,
             Math.min(canvas.width - this.width, this.x)
@@ -132,31 +138,6 @@ class Luyador {
 
     }
     checkHit(opponent) {
-
-        if (this.attackTimer <= 0) return;
-
-        let range = this.attackType === "punch" ? 60 : 80;
-
-        let distance = Math.abs(
-            (this.x + this.width / 2) -
-            (opponent.x + opponent.width / 2)
-        );
-
-        if (distance <= range && !this.hitThisAttack) {
-
-            let damage = this.attackType === "punch" ? 10 : 15;
-
-            if (opponent.defending) {
-                damage *= 0.3;
-            }
-
-            opponent.health -= damage;
-
-            opponent.health = Math.max(0, opponent.health);
-
-            this.hitThisAttack = true;
-
-        }
 
     }
 
