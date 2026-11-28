@@ -292,7 +292,7 @@ class Luyador {
         }
         
         //define os alcances dos ataques 
-        let range = this.attackType === "punch" ? 25 : 45;
+        let range = this.attackType === "punch" ? 5 : 10;
 
         let attackLeft;
         let attackRight;
