@@ -95,21 +95,42 @@ function drawScore() {
 
 // serve para ver quais teclas estão sendo pressionadas
 const butao = {};
+const teclasDoJogo = new Set([
+    "a", "d", "w", "f", "g", "s",
+    "arrowleft", "arrowright", "arrowup", "arrowdown", "k", "l"
+]);
 
 // detecta quando uma tecla é pressionada
 window.addEventListener("keydown", e => {
+    const tecla = e.key.toLowerCase();
+
+    // As setas controlam o jogador 2; não devem rolar a página.
+    if (teclasDoJogo.has(tecla)) {
+        e.preventDefault();
+    }
+
     if (partidaFinalizada || roundFinalizado) {
         return;
     }
-    butao[e.key.toLowerCase()] = true;
+    butao[tecla] = true;
 });
 
 //detecta quando a tecla é solta
 window.addEventListener("keyup", e => {
-    if (partidaFinalizada || roundFinalizado) {
-        return;
+    const tecla = e.key.toLowerCase();
+
+    if (teclasDoJogo.has(tecla)) {
+        e.preventDefault();
     }
-    butao[e.key.toLowerCase()] = false;
+
+    butao[tecla] = false;
+});
+
+// Evita que uma tecla fique presa caso a janela perca o foco durante a luta.
+window.addEventListener("blur", () => {
+    for (const tecla in butao) {
+        butao[tecla] = false;
+    }
 });
 
 //classe que cria e controla os lutadores
