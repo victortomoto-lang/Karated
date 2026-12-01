@@ -70,7 +70,7 @@ background.src = "sprites/arena.webp";
 const animacoes = {
     idle: 0,
     walk: 3,
-    kick: 4,
+    kick: 6,
     defend: 5,
     jump: 2,
     punch: 7,
