@@ -4,87 +4,86 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101116">
-    <meta name="description" content="Chame alguém para uma luta de karatê no Karated: dois jogadores, uma arena e controles no teclado.">
-    <title>Karated — Duelo de karatê</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#151515">
+    <meta name="description" content="Karated é um jogo de luta local para duas pessoas. Escolha seu jogador e entre na arena.">
+    <title>Karated — jogo de luta</title>
     <link rel="stylesheet" href="oi.css">
 </head>
 
 <body>
-    <header class="hero">
-        <p class="eyebrow"><span class="eyebrow-line"></span> JOGO DE LUTA PARA 2 JOGADORES</p>
-        <h1>KARA<span>TED</span></h1>
-        <p class="hero-copy">Dois lutadores. Uma arena. <strong>Quem leva a melhor?</strong></p>
-        <a class="play-link" href="#arena">ENTRAR NA ARENA <span aria-hidden="true">↓</span></a>
+    <header class="site-header">
+        <a class="brand" href="#inicio" aria-label="Karated, início"><span class="brand-mark">K</span>KARATED</a>
+        <span class="header-note">JOGO LOCAL · 2 JOGADORES</span>
     </header>
 
-    <main>
+    <main id="inicio">
+        <section class="intro">
+            <p class="eyebrow">ESCOLHA SEU LADO</p>
+            <h1>Dois lutadores.<br><span>Uma arena.</span></h1>
+            <p>Chame alguém para jogar no mesmo teclado. Vença dois rounds para ganhar a luta.</p>
+        </section>
+
         <section class="arena-section" id="arena" aria-labelledby="arena-title">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">VALENDO!</p>
-                    <h2 id="arena-title">A arena é sua</h2>
-                </div>
-                <p class="round-note"><span class="live-dot"></span> MELHOR DE 3 ROUNDS</p>
+                <h2 id="arena-title">Arena</h2>
+                <p><span class="live-dot"></span> MELHOR DE 3 ROUNDS</p>
             </div>
-
             <div class="game-container">
                 <canvas id="game" width="900" height="450" aria-label="Arena do jogo Karated"></canvas>
             </div>
 
+            <section class="win-record" aria-label="Vitórias acumuladas">
+                <h2>Vitórias</h2>
+                <div class="record-player player-one"><span>JOGADOR 1</span><strong id="total-vitorias-p1">0</strong></div>
+                <span class="record-divider" aria-hidden="true">×</span>
+                <div class="record-player player-two"><span>JOGADOR 2</span><strong id="total-vitorias-p2">0</strong></div>
+            </section>
+
             <div class="controls-heading">
-                <p class="eyebrow">SEU TECLADO É O CONTROLE</p>
-                <h2>Comandos de cada jogador</h2>
+                <div>
+                    <p class="eyebrow">CONTROLES</p>
+                    <h2>Comandos de cada jogador</h2>
+                </div>
+                <p class="guard-tip">A defesa gasta energia. Solte a tecla para recarregar.</p>
             </div>
 
             <div class="controls-grid">
                 <article class="control-card player-one">
-                    <div class="player-label"><span class="player-dot"></span><span>JOGADOR 1</span></div>
-                    <div class="control-row"><span class="action-name">Mover</span><span class="key-group"><kbd>A</kbd><kbd>D</kbd></span></div>
-                    <div class="control-row"><span class="action-name">Pular</span><kbd>W</kbd></div>
-                    <div class="control-row"><span class="action-name">Socar</span><kbd>F</kbd></div>
-                    <div class="control-row"><span class="action-name">Chutar</span><kbd>G</kbd></div>
-                    <div class="control-row"><span class="action-name">Defender</span><kbd>S</kbd></div>
+                    <h3><span class="player-dot"></span> JOGADOR 1 <span class="device-label">LADO ESQUERDO</span></h3>
+                    <div class="control-row"><span>Mover</span><span class="key-group"><kbd>A</kbd><kbd>D</kbd></span></div>
+                    <div class="control-row"><span>Pular</span><kbd>W</kbd></div>
+                    <div class="control-row"><span>Socar</span><kbd>F</kbd></div>
+                    <div class="control-row"><span>Chutar</span><kbd>G</kbd></div>
+                    <div class="control-row"><span>Defender</span><kbd>S</kbd></div>
                 </article>
 
                 <article class="control-card player-two">
-                    <div class="player-label"><span class="player-dot"></span><span>JOGADOR 2</span></div>
-                    <div class="control-row"><span class="action-name">Mover</span><span class="key-group"><kbd>←</kbd><kbd>→</kbd></span></div>
-                    <div class="control-row"><span class="action-name">Pular</span><kbd>↑</kbd></div>
-                    <div class="control-row"><span class="action-name">Socar</span><kbd>K</kbd></div>
-                    <div class="control-row"><span class="action-name">Chutar</span><kbd>L</kbd></div>
-                    <div class="control-row"><span class="action-name">Defender</span><kbd>↓</kbd></div>
+                    <h3><span class="player-dot"></span> JOGADOR 2 <span class="device-label">LADO DIREITO</span></h3>
+                    <div class="control-row"><span>Mover</span><span class="key-group"><kbd>←</kbd><kbd>→</kbd></span></div>
+                    <div class="control-row"><span>Pular</span><kbd>↑</kbd></div>
+                    <div class="control-row"><span>Socar</span><kbd>K</kbd></div>
+                    <div class="control-row"><span>Chutar</span><kbd>L</kbd></div>
+                    <div class="control-row"><span>Defender</span><kbd>↓</kbd></div>
                 </article>
             </div>
 
-            <div class="restart-wrap">
-                <button type="button" onclick="reiniciarPartida()"><span aria-hidden="true">↻</span> REINICIAR LUTA</button>
-            </div>
+            <button class="restart-button" type="button" onclick="reiniciarPartida()">REINICIAR LUTA</button>
         </section>
 
         <section class="about-section" aria-label="Sobre o jogo">
-            <article class="story-card">
-                <p class="eyebrow">A HISTÓRIA</p>
+            <div>
+                <p class="eyebrow">SOBRE O JOGO</p>
                 <h2>Honra em cada golpe.</h2>
-                <p>Durante séculos, mestres de karatê treinaram guerreiros na busca pela perfeição. Agora, dois lutadores se encontram na arena para provar quem merece o título de grande mestre. Sem armas: só habilidade, coragem e estratégia.</p>
-            </article>
-            <aside class="creators-card">
-                <p class="eyebrow">FEITO POR</p>
-                <h2>Os criadores</h2>
-                <ul>
-                    <li>Filipe Bicudo</li>
-                    <li>Nikolas Ayres</li>
-                    <li>Victor Tomoto</li>
-                </ul>
-            </aside>
+                <p>Dois lutadores se encontram para provar quem merece o título de grande mestre. Sem armas: só habilidade, coragem e estratégia.</p>
+            </div>
+            <div class="creators">
+                <p class="eyebrow">CRIADO POR</p>
+                <p>Filipe Bicudo · Nikolas Ayres · Victor Tomoto</p>
+            </div>
         </section>
     </main>
 
-    <footer><span>KARATED</span><span>Escolha seu lado. Lute com honra.</span></footer>
-
+    <footer><span>KARATED</span><span>Feito para jogar junto.</span></footer>
     <script src="codigo.js"></script>
 </body>
 

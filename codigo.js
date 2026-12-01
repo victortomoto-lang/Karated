@@ -4,9 +4,53 @@ const ctx = canvas.getContext("2d");
 // Placar geral da partida
 let pontosP1 = 0;
 let pontosP2 = 0;
+let roundNumber = 1;
+let roundMessage = "";
+let roundTimeout = null;
 
 let partidaFinalizada = false;
 let roundFinalizado = false;
+
+const GRAVIDADE = 0.45;
+const FORCA_DO_PULO = -10;
+const ENERGIA_MAXIMA_DEFESA = 100;
+const STORAGE_KEY = "karated-vitorias-v1";
+const GOLPES = {
+    punch: { alcance: 24, dano: 8, recarga: 32 },
+    kick: { alcance: 36, dano: 14, recarga: 42 }
+};
+
+function carregarVitorias() {
+    try {
+        const salvas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+            p1: Number.isFinite(salvas.p1) ? Math.max(0, salvas.p1) : 0,
+            p2: Number.isFinite(salvas.p2) ? Math.max(0, salvas.p2) : 0
+        };
+    } catch {
+        return { p1: 0, p2: 0 };
+    }
+}
+
+let vitoriasAcumuladas = carregarVitorias();
+
+function atualizarPlacarHistorico() {
+    document.getElementById("total-vitorias-p1").textContent = vitoriasAcumuladas.p1;
+    document.getElementById("total-vitorias-p2").textContent = vitoriasAcumuladas.p2;
+}
+
+function registrarVitoria(jogador) {
+    vitoriasAcumuladas[jogador]++;
+    atualizarPlacarHistorico();
+
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vitoriasAcumuladas));
+    } catch {
+        // O placar da sessão continua funcionando se o navegador bloquear o armazenamento.
+    }
+}
+
+atualizarPlacarHistorico();
 
 // cria os dois jogadores
 const sprites = {
@@ -28,8 +72,10 @@ const animacoes = {
     walk: 3,
     kick: 4,
     defend: 5,
-    jump: 8,
-    punch: 7
+    jump: 2,
+    punch: 7,
+    hurt: 8,
+    knockout: 9
 };
 
 // altura do chão da arena 
@@ -74,6 +120,22 @@ function drawHealth() {
     ctx.fillText("Player 1", 50, 18);
     ctx.fillText("Player 2", 750, 18);
 
+    // Energia de defesa: esvazia ao segurar e recarrega ao soltar.
+    ctx.fillStyle = "#393943";
+    ctx.fillRect(50, 51, 350, 8);
+    ctx.fillRect(500, 51, 350, 8);
+    ctx.fillStyle = "#58c7ff";
+    ctx.fillRect(50, 51, 350 * (p1.guardEnergy / ENERGIA_MAXIMA_DEFESA), 8);
+    ctx.fillStyle = "#ff6969";
+    ctx.fillRect(500, 51, 350 * (p2.guardEnergy / ENERGIA_MAXIMA_DEFESA), 8);
+
+    ctx.font = "10px Arial";
+    ctx.fillStyle = "white";
+    ctx.fillText("DEFESA", 50, 48);
+    ctx.textAlign = "right";
+    ctx.fillText("DEFESA", 850, 48);
+    ctx.textAlign = "left";
+
 }
 
 //marca a pontuação
@@ -88,7 +150,7 @@ function drawScore() {
 
     ctx.font = "14px Arial";
 
-    ctx.fillText("ROUNDS", canvas.width / 2, 95);
+    ctx.fillText(`ROUND ${roundNumber} · MELHOR DE 3`, canvas.width / 2, 95);
 
     ctx.textAlign = "left";
 }
@@ -144,8 +206,10 @@ class Luyador {
         this.attackTimer = 0;
         this.attackType = "";
         this.hitThisAttack = false;
+        this.hitTimer = 0;
 
         this.defending = false;
+        this.guardEnergy = ENERGIA_MAXIMA_DEFESA;
         this.facing = 1;
 
         this.x = x;
@@ -167,7 +231,7 @@ class Luyador {
         //são responsaveis pelos controles das animações dos sprites sheets
         this.animationFrame = 3;
         this.animationTimer = 0;
-        this.animationSpeed = 22;
+        this.animationSpeed = 8;
         this.animationRow = 0;
         this.animationName = "idle";
         this.frameWidth = this.sprite.width / this.columns;
@@ -190,7 +254,7 @@ class Luyador {
 
         this.attackType = type;
         this.attackTimer = 15;
-        this.attackCooldown = 30;
+        this.attackCooldown = GOLPES[type].recarga;
         this.hitThisAttack = false;
 
     }
@@ -208,8 +272,14 @@ class Luyador {
             this.x += this.speed;
         }
 
-        //movimento de defesa
-        this.defending = !!butao[this.controls.defend];
+        // A defesa tem energia limitada e só recarrega quando o botão é solto.
+        const querDefender = !!butao[this.controls.defend];
+        this.defending = querDefender && this.guardEnergy > 0;
+        if (this.defending) {
+            this.guardEnergy = Math.max(0, this.guardEnergy - 0.8);
+        } else if (!querDefender) {
+            this.guardEnergy = Math.min(ENERGIA_MAXIMA_DEFESA, this.guardEnergy + 0.55);
+        }
 
         //faz o personagem sempreficar de frente para o adversário
         if (opponent.x > this.x) {
@@ -250,12 +320,12 @@ class Luyador {
         ) {
 
             //gravidade do pulo
-            this.velocityY = -8;
+            this.velocityY = FORCA_DO_PULO;
             this.jumpLocked = true;
         }
 
         //gravidade após o pulo
-        this.velocityY += 0.2;
+        this.velocityY += GRAVIDADE;
         this.y += this.velocityY;
 
 
@@ -274,37 +344,38 @@ class Luyador {
         if (this.attackTimer > 0) {
             this.attackTimer--;
         }
-        this.animationTimer++;
-
+        if (this.hitTimer > 0) {
+            this.hitTimer--;
+        }
         this.updateAnimation();
     }
 
     //escolhe a animação da ação realiazada
     updateAnimation() {
 
-        //animação ociosa
-        let newAnimation = "idle";
+        //Reação de impacto antes da animação da ação atual.
+        let newAnimation = this.hitTimer > 0 ? "hurt" : "idle";
 
         //animação de ataque
-        if (this.attackTimer > 0) {
+        if (this.hitTimer <= 0 && this.attackTimer > 0) {
             newAnimation = this.attackType;
         }
 
         //animação de defesa
-        else if (this.defending) {
+        else if (this.hitTimer <= 0 && this.defending) {
             newAnimation = "defend";
         }
 
         //animação de pulo
-        else if (this.y + this.height < ground) {
+        else if (this.hitTimer <= 0 && this.y + this.height < ground) {
             newAnimation = "jump";
         }
 
         //animação de caminhada 
-        else if (
+        else if (this.hitTimer <= 0 && (
             butao[this.controls.left] ||
             butao[this.controls.right]
-        ) {
+        )) {
             newAnimation = "walk";
         }
 
@@ -342,8 +413,7 @@ class Luyador {
             return;
         }
 
-        //define os alcances dos ataques 
-        let range = this.attackType === "punch" ? 5 : 10;
+        const golpe = GOLPES[this.attackType];
 
         let attackLeft;
         let attackRight;
@@ -352,12 +422,12 @@ class Luyador {
         if (this.facing === 1) {
 
             attackLeft = this.x + this.width;
-            attackRight = attackLeft + range;
+            attackRight = attackLeft + golpe.alcance;
 
         } else {
 
             attackRight = this.x;
-            attackLeft = attackRight - range;
+            attackLeft = attackRight - golpe.alcance;
 
         }
 
@@ -374,27 +444,18 @@ class Luyador {
         //colisão para calcular o dano
         if (horizontalHit && verticalHit) {
 
-            //dano dos ataques
-            let damage = this.attackType === "punch" ? 10 : 8;
+            let damage = golpe.dano;
 
-            //mitigação dos danos com a defesa ativa
+            // A defesa reduz o dano em 65%, sem anular completamente o golpe.
             if (opponent.defending) {
-
-                //anulação do dano do soco
-                if (this.attackType === "punch") {
-                    damage = 0;
-                }
-
-                //redução do dano do chute de 80%
-                if (this.attackType === "kick") {
-                    damage *= 0.2;
-                }
+                damage = Math.max(1, Math.round(damage * 0.35));
             }
 
             //reduz a vida atual
             opponent.health -= damage;
 
             opponent.health = Math.max(0, opponent.health);
+            opponent.hitTimer = 14;
 
             this.hitThisAttack = true;
 
@@ -410,6 +471,7 @@ class Luyador {
         if (this.sprite.complete && this.sprite.naturalWidth > 0) {
 
             ctx.save();
+            ctx.imageSmoothingEnabled = false;
 
             ctx.translate(
                 this.x + this.width / 2,
@@ -475,42 +537,55 @@ function verificarFimDeJogo() {
         return true;
     }
 
-    //fim do round
-    if (p1.health <= 0 || p2.health <= 0) {
+    const jogador1FoiNocauteado = p1.health <= 0;
+    const jogador2FoiNocauteado = p2.health <= 0;
+    if (!jogador1FoiNocauteado && !jogador2FoiNocauteado) return false;
 
-        roundFinalizado = true;
+    roundFinalizado = true;
+    for (const tecla in butao) butao[tecla] = false;
 
-        for (let tecla in butao) {
-            butao[tecla] = false;
-        }
-
-        if (p1.health <= 0) {
-            //vitoria do player2
-            pontosP2++;
-        } else {
-            //vitoria do player1
-            pontosP1++;
-        }
-        if (pontosP1 >= 2 || pontosP2 >= 2) {
-
-            partidaFinalizada = true;
-
-            //fim da partida 
-            return true;
-
-        }
-
-
-
-        setTimeout(() => {
+    // Um nocaute duplo empata o round e não soma ponto.
+    if (jogador1FoiNocauteado && jogador2FoiNocauteado) {
+        marcarNocaute(p1);
+        marcarNocaute(p2);
+        roundMessage = "NOCAUTE DUPLO · ROUND EMPATADO";
+        roundTimeout = setTimeout(() => {
             reset();
             roundFinalizado = false;
-        }, 200);
-
+            roundMessage = "";
+            roundTimeout = null;
+        }, 1200);
         return true;
     }
 
-    return false;
+    const vencedor = jogador1FoiNocauteado ? 2 : 1;
+    marcarNocaute(jogador1FoiNocauteado ? p1 : p2);
+    if (vencedor === 1) pontosP1++;
+    else pontosP2++;
+
+    const partidaVencida = pontosP1 >= 2 || pontosP2 >= 2;
+    roundMessage = `JOGADOR ${vencedor} VENCEU O ROUND`;
+    if (partidaVencida) {
+        partidaFinalizada = true;
+        roundMessage = `JOGADOR ${vencedor} VENCEU A LUTA!`;
+        registrarVitoria(vencedor === 1 ? "p1" : "p2");
+        return true;
+    }
+
+    roundTimeout = setTimeout(() => {
+        roundNumber++;
+        reset();
+        roundFinalizado = false;
+        roundMessage = "";
+        roundTimeout = null;
+    }, 1200);
+    return true;
+}
+
+function marcarNocaute(jogador) {
+    jogador.animationName = "knockout";
+    jogador.animationRow = animacoes.knockout;
+    jogador.animationFrame = 6;
 }
 
 //atualiza os elementos a todo momento 
@@ -518,8 +593,10 @@ function loop() {
 
     drawArena();
 
-    p1.update(p2);
-    p2.update(p1);
+    if (!partidaFinalizada && !roundFinalizado) {
+        p1.update(p2);
+        p2.update(p1);
+    }
 
     p1.draw();
     p2.draw();
@@ -528,7 +605,7 @@ function loop() {
 
     drawScore();
 
-    if (partidaFinalizada) {
+    if (partidaFinalizada || roundFinalizado) {
 
         ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -537,10 +614,11 @@ function loop() {
         ctx.textAlign = "center";
         ctx.font = "bold 40px Arial";
 
-        if (pontosP1 >= 2) {
-            ctx.fillText("PLAYER 1 VENCEU!", canvas.width / 2, 200);
-        } else {
-            ctx.fillText("PLAYER 2 VENCEU!", canvas.width / 2, 200);
+        ctx.fillText(roundMessage, canvas.width / 2, 200);
+
+        if (partidaFinalizada) {
+            ctx.font = "18px Arial";
+            ctx.fillText("Clique em Reiniciar Luta para jogar de novo", canvas.width / 2, 235);
         }
 
         ctx.textAlign = "left";
@@ -578,12 +656,24 @@ function reset() {
 
     p1.hitThisAttack = false;
     p2.hitThisAttack = false;
+    p1.hitTimer = 0;
+    p2.hitTimer = 0;
 
     p1.defending = false;
     p2.defending = false;
 
     p1.attackType = "";
     p2.attackType = "";
+
+    p1.guardEnergy = ENERGIA_MAXIMA_DEFESA;
+    p2.guardEnergy = ENERGIA_MAXIMA_DEFESA;
+
+    for (const jogador of [p1, p2]) {
+        jogador.animationName = "idle";
+        jogador.animationRow = animacoes.idle;
+        jogador.animationFrame = 0;
+        jogador.animationTimer = 0;
+    }
 
     p1.jumpLocked = false;
     p2.jumpLocked = false;
@@ -592,39 +682,15 @@ function reset() {
 
 //resete com o botão reiniciar partida
 function reiniciarPartida() {
-
-    p1.health = 100;
-    p2.health = 100;
-
-    p1.x = 180;
-    p2.x = 665;
-
-    p1.y = ground - p1.height;
-    p2.y = ground - p2.height;
-
-    p1.velocityY = 0;
-    p2.velocityY = 0;
-
-    p1.attackCooldown = 0;
-    p2.attackCooldown = 0;
-
-    p1.attackTimer = 0;
-    p2.attackTimer = 0;
-
-    p1.hitThisAttack = false;
-    p2.hitThisAttack = false;
-
-    p1.defending = false;
-    p2.defending = false;
-
-    p1.attackType = "";
-    p2.attackType = "";
-
-    p1.jumpLocked = false;
-    p2.jumpLocked = false;
+    if (roundTimeout) {
+        clearTimeout(roundTimeout);
+        roundTimeout = null;
+    }
 
     pontosP1 = 0;
     pontosP2 = 0;
+    roundNumber = 1;
+    roundMessage = "";
 
     partidaFinalizada = false;
     roundFinalizado = false;
