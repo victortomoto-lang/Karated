@@ -16,8 +16,8 @@ const FORCA_DO_PULO = -10;
 const ENERGIA_MAXIMA_DEFESA = 100;
 const STORAGE_KEY = "karated-vitorias-v1";
 const GOLPES = {
-    punch: { alcance: 24, dano: 8, recarga: 32 },
-    kick: { alcance: 36, dano: 14, recarga: 42 }
+    punch: { alcance: 24, dano: 8, recarga: 44, duracao: 40, impactoApos: 24 },
+    kick: { alcance: 36, dano: 14, recarga: 56, duracao: 48, impactoApos: 24 }
 };
 
 function carregarVitorias() {
@@ -101,18 +101,18 @@ function drawArena() {
 function drawHealth() {
 
     ctx.fillStyle = "#555";
-    ctx.fillRect(50, 25, 350, 20);
+    ctx.fillRect(50, 23, 350, 16);
 
     //barra de vida do player 1
     ctx.fillStyle = "#00aaff";
-    ctx.fillRect(50, 25, 350 * (p1.health / 100), 20);
+    ctx.fillRect(50, 23, 350 * (p1.health / 100), 16);
 
     ctx.fillStyle = "#555";
-    ctx.fillRect(500, 25, 350, 20);
+    ctx.fillRect(500, 23, 350, 16);
 
     //barra de vida do palyer 2
     ctx.fillStyle = "#ff3333";
-    ctx.fillRect(500, 25, 350 * (p2.health / 100), 20);
+    ctx.fillRect(500, 23, 350 * (p2.health / 100), 16);
 
     ctx.fillStyle = "white";
     ctx.font = "20px Comic Sans";
@@ -122,18 +122,18 @@ function drawHealth() {
 
     // Energia de defesa: esvazia ao segurar e recarrega ao soltar.
     ctx.fillStyle = "#393943";
-    ctx.fillRect(50, 51, 350, 8);
-    ctx.fillRect(500, 51, 350, 8);
+    ctx.fillRect(50, 57, 260, 6);
+    ctx.fillRect(590, 57, 260, 6);
     ctx.fillStyle = "#58c7ff";
-    ctx.fillRect(50, 51, 350 * (p1.guardEnergy / ENERGIA_MAXIMA_DEFESA), 8);
+    ctx.fillRect(50, 57, 260 * (p1.guardEnergy / ENERGIA_MAXIMA_DEFESA), 6);
     ctx.fillStyle = "#ff6969";
-    ctx.fillRect(500, 51, 350 * (p2.guardEnergy / ENERGIA_MAXIMA_DEFESA), 8);
+    ctx.fillRect(590, 57, 260 * (p2.guardEnergy / ENERGIA_MAXIMA_DEFESA), 6);
 
     ctx.font = "10px Arial";
     ctx.fillStyle = "white";
-    ctx.fillText("DEFESA", 50, 48);
+    ctx.fillText("GUARDA", 50, 52);
     ctx.textAlign = "right";
-    ctx.fillText("DEFESA", 850, 48);
+    ctx.fillText("GUARDA", 850, 52);
     ctx.textAlign = "left";
 
 }
@@ -146,11 +146,11 @@ function drawScore() {
     ctx.textAlign = "center";
 
     ctx.fillText(
-        pontosP1 + "  X  " + pontosP2, canvas.width / 2, 75);
+        pontosP1 + "  X  " + pontosP2, canvas.width / 2, 82);
 
     ctx.font = "14px Arial";
 
-    ctx.fillText(`ROUND ${roundNumber} · MELHOR DE 3`, canvas.width / 2, 95);
+    ctx.fillText(`ROUND ${roundNumber} · MELHOR DE 3`, canvas.width / 2, 101);
 
     ctx.textAlign = "left";
 }
@@ -253,7 +253,7 @@ class Luyador {
         }
 
         this.attackType = type;
-        this.attackTimer = 15;
+        this.attackTimer = GOLPES[type].duracao;
         this.attackCooldown = GOLPES[type].recarga;
         this.hitThisAttack = false;
 
@@ -414,6 +414,10 @@ class Luyador {
         }
 
         const golpe = GOLPES[this.attackType];
+        const tempoParaImpacto = golpe.duracao - golpe.impactoApos;
+        if (this.attackTimer > tempoParaImpacto) {
+            return;
+        }
 
         let attackLeft;
         let attackRight;
@@ -444,18 +448,23 @@ class Luyador {
         //colisão para calcular o dano
         if (horizontalHit && verticalHit) {
 
+            const opponentDefending = opponent.guardEnergy > 0 && (
+                opponent.defending || butao[opponent.controls.defend]
+            );
             let damage = golpe.dano;
 
-            // A defesa reduz o dano em 65%, sem anular completamente o golpe.
-            if (opponent.defending) {
-                damage = Math.max(1, Math.round(damage * 0.35));
+            // Lê a tecla diretamente para o bloqueio valer já no primeiro frame.
+            if (opponentDefending) {
+                damage = Math.max(1, Math.round(damage * 0.2));
             }
 
             //reduz a vida atual
             opponent.health -= damage;
 
             opponent.health = Math.max(0, opponent.health);
-            opponent.hitTimer = 14;
+            if (!opponentDefending) {
+                opponent.hitTimer = 14;
+            }
 
             this.hitThisAttack = true;
 
