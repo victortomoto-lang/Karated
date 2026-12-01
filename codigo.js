@@ -234,10 +234,8 @@ class Luyador {
         this.animationSpeed = 8;
         this.animationRow = 0;
         this.animationName = "idle";
-        this.frameWidth = this.sprite.width / this.columns;
-        this.frameHeight = this.sprite.height / this.rows;
-        this.frameWidth = 893 / this.columns;
-        this.frameHeight = 979 / this.rows;
+        this.frameWidth = 128;
+        this.frameHeight = 98;
 
         this.speed = 2;
 
@@ -480,7 +478,7 @@ class Luyador {
         if (this.sprite.complete && this.sprite.naturalWidth > 0) {
 
             ctx.save();
-            ctx.imageSmoothingEnabled = false;
+            ctx.imageSmoothingEnabled = true;
 
             ctx.translate(
                 this.x + this.width / 2,
